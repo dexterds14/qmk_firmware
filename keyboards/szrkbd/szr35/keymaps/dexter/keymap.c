@@ -8,8 +8,10 @@
 //   _NUM  digits on the top row + PgUp/PgDn/Home/End. Locked: double-tap L
 //         enters, G leaves, H goes on to _FN.
 //   _FN   F-keys, volume/media, tab/window switching. One-shot from _NUM's H
-//         (one key, then back to _NUM); tap H twice to lock it
-//         (ONESHOT_TAP_TOGGLE). When locked, H goes back to _NUM, G leaves.
+//         (one key, then back to _NUM); tap H twice to lock it. The second
+//         tap lands on _FN's own H (FN_LOCK), not on the OSL, so
+//         ONESHOT_TAP_TOGGLE can't do this: FN_LOCK drops the one-shot state
+//         and leaves _FN on. When locked, H goes back to _NUM, G leaves.
 //   free slots of the original layers (RGB brightness on RAISE2, + on RAISE,
 //   middle click on MOUSE, the Ctrl+Shift+=/- pair on LEADR, ...).
 // _NUM and _FN sit BELOW the bcorne layers in the layer stack so a one-shot
@@ -63,7 +65,8 @@ enum custom_keycodes
 {
     DOT_SLS = SAFE_RANGE,
     DIR_UP,
-    DBL_DASH
+    DBL_DASH,
+    FN_LOCK     // _FN's H: locks _FN while it is a one-shot, else back to _NUM
 };
 
 enum tap_dance_keys {
@@ -114,8 +117,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     // the S/D/F/J/K dances (shift, alt, lower, raise) still work in here.
     [_NUM] = LAYOUT_split_3x5_3(
         KC_1,          KC_2,          KC_3,          KC_4,          KC_5,                KC_6,          KC_7,          KC_8,          KC_9,          KC_0,
-        _______,       _______,       _______,       _______,       TO(_QWERTY),         OSL(_FN),      _______,       _______,       KC_PGUP,       KC_HOME,
-        _______,       _______,       _______,       _______,       _______,             KC_MINS,       KC_DOT,        KC_COMM,       KC_PGDN,       KC_END,
+        _______,       _______,       _______,       _______,       TO(_QWERTY),         OSL(_FN),      KC_PGUP,       _______,       _______,       KC_HOME,
+        _______,       _______,       _______,       _______,       _______,             KC_MINS,       KC_PGDN,       KC_COMM,       KC_DOT,        KC_END,
                                       _______,       _______,       _______,             _______,       _______,       _______
     ),
 
@@ -123,7 +126,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     // RAISE 6th column/centre keys and knobs carried.
     [_FN] = LAYOUT_split_3x5_3(
         KC_F1,         KC_F2,         KC_F3,         KC_F4,         KC_F5,               KC_F6,         KC_F7,         KC_F8,         KC_F9,         KC_F10,
-        KC_F11,        KC_F12,        KC_PSCR,       LSFT(KC_TAB),  TO(_QWERTY),         TO(_NUM),      KC_VOLD,       KC_VOLU,       KC_MUTE,       KC_MSTP,
+        KC_F11,        KC_F12,        KC_PSCR,       LSFT(KC_TAB),  TO(_QWERTY),         FN_LOCK,       KC_VOLD,       KC_VOLU,       KC_MUTE,       KC_MSTP,
         LCTL(KC_1),    LCTL(KC_2),    LCTL(LSFT(KC_TAB)), LCTL(KC_TAB), LALT(KC_TAB),    LALT(KC_GRV),  LALT(KC_ENT),  KC_MRWD,       KC_MFFD,       KC_NO,
                                       _______,       _______,       _______,             _______,       _______,       _______
     ),
@@ -525,7 +528,23 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record)
     // Only run the following logic on 'downstrokes' of key presses
     if (record->event.pressed)
     {
-        if (keycode == KC_CAPS)
+        if (keycode == FN_LOCK)
+        {
+            if (is_oneshot_layer_active())
+            {
+                // Second tap of NUM's OSL(_FN): forget the one-shot so _FN
+                // stays on. Clearing it here also stops process_record from
+                // dropping _FN when we return false.
+                reset_oneshot_layer();
+            }
+            else
+            {
+                layer_move(_NUM);
+            }
+            return false;
+        }
+
+        else if (keycode == KC_CAPS)
         {
             caps_state = !caps_state;
             // Raising/lowering the phantom layer shows the yellow indicator

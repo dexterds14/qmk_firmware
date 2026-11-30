@@ -49,6 +49,7 @@ LABELS = {
     "RM_HUEU": sm("Hue+"), "RM_SATU": sm("Sat+"), "RM_SPDU": sm("Spd+"), "RM_SPDD": sm("Spd-"),
     "RM_VALU": sm("Bri+"), "RM_VALD": sm("Bri-"),
     "DOT_SLS": sm("./", "macro"), "DIR_UP": sm("../", "macro"), "DBL_DASH": sm("--", "macro"),
+    "FN_LOCK": lk("Num", "after 1-shot:\nlock Fn"),
     "OSL(_LEADR)": lk("Lead", "oneshot"), "OSL(_FN)": lk("Fn", "oneshot\n2×:lock"),
     "ESC_SFT": {"m": "Esc", "s": "hold:⇧", "cls": ""}, "DEL_SFT": {"m": "Del", "s": "hold:⇧", "cls": ""},
     "TO(_QWERTY)": lk("Base"), "TO(_NUM)": lk("Num"), "TO(_FN)": lk("Fn"), "TO(_RAISE)": lk("Raise"),
