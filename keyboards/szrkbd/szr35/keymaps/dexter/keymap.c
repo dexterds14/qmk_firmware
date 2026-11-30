@@ -345,7 +345,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max)
     }
     else if (layer_state_is(_MOUSE))
     {
-        rgb_paint_all(led_min, led_max, 43, 255, 255);   // yellow (hue/sat of HSV_YELLOW); the bcorne's coral is on _NUM here
+        rgb_paint_all(led_min, led_max, 30, 255, 255);   // clear yellow: hue 30 (255,179,0), not HSV_YELLOW 43, whose equal R+G reads lime on these LEDs (green die dominates); the bcorne's coral is on _NUM here
     }
     else if (layer_state_is(_CAPSIND) || host_keyboard_led_state().caps_lock)
     {
@@ -357,7 +357,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max)
     {
         // locked lower breathes; momentary/oneshot lower stays solid
         uint8_t val = layer_state_is(_LOWLKIND) ? lock_pulse_val() : 255;
-        rgb_paint_all(led_min, led_max, 85, 255, val);    // green (hue/sat of HSV_GREEN)
+        rgb_paint_all(led_min, led_max, 95, 255, val);    // forest green: hue 95 (0,255,53), a touch of blue off pure green 85, which reads lime
     }
     else if (leader_active)
     {

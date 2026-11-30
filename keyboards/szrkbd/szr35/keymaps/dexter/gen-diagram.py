@@ -113,9 +113,9 @@ META = [
      "G = back to base, H = Fn for one key (H 2× = lock Fn). Dashed keys keep their base behaviour, dances included."),
     ("_FN", "Fn", "#a8d8f0",
      "From Num: H = oneshot, H 2× = lock (pale blue). When locked, H = back to Num, G = back to base. "
-     "F-keys, volume/media, tab and window switching."),
-    ("_LOWER", "Lower", "#25c05a",
-     "F 2× = oneshot · F 2×,2× or 3× = lock (green, pulsing when locked). Mostly Ctrl-chords."),
+     "F-keys, Print Screen, volume/media. Bottom-left row falls through to Num."),
+    ("_LOWER", "Lower", "#1f7a3a",
+     "F 2× = oneshot · F 2×,2× or 3× = lock (forest green, pulsing when locked). Mostly Ctrl-chords."),
     ("_RAISE", "Raise", "#3b82f6", "K 2× = oneshot (blue). Symbols."),
     ("_RAISE2", "Raise2", "#14b8a6",
      "K 3× = oneshot, or Raise then H = sticky (teal). RGB controls, media, arrows, bootloader, EEPROM clear."),
