@@ -5,9 +5,11 @@
 // per half). The 3x5 letter grid and the thumbs of every bcorne layer are kept
 // as-is; the bcorne's number row, 6th columns, centre keys and knobs are gone.
 // What they carried now lives on:
-//   _NUM  digits on the top row + PgUp/PgDn/Home/End. Locked: double-tap L
+//   _NUM  digits on the top row + PgUp/PgDn/Home/End, tab switching
+//         (Ctrl+1/2, Ctrl+(Shift+)Tab, Alt+Tab) bottom left, Alt+` on A,
+//         Alt+Enter on the right big thumb. Locked: double-tap L
 //         enters, G leaves, H goes on to _FN.
-//   _FN   F-keys, volume/media, tab/window switching. One-shot from _NUM's H
+//   _FN   F-keys, Print Screen, volume/media. One-shot from _NUM's H
 //         (one key, then back to _NUM); tap H twice to lock it. The second
 //         tap lands on _FN's own H (FN_LOCK), not on the OSL, so
 //         ONESHOT_TAP_TOGGLE can't do this: FN_LOCK drops the one-shot state
@@ -117,9 +119,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     // the S/D/F/J/K dances (shift, alt, lower, raise) still work in here.
     [_NUM] = LAYOUT_split_3x5_3(
         KC_1,          KC_2,          KC_3,          KC_4,          KC_5,                KC_6,          KC_7,          KC_8,          KC_9,          KC_0,
-        _______,       _______,       _______,       _______,       TO(_QWERTY),         OSL(_FN),      KC_PGUP,       _______,       _______,       KC_HOME,
-        _______,       _______,       _______,       _______,       _______,             KC_MINS,       KC_PGDN,       KC_COMM,       KC_DOT,        KC_END,
-                                      _______,       _______,       _______,             _______,       _______,       _______
+        LALT(KC_GRV),  _______,       _______,       _______,       TO(_QWERTY),         OSL(_FN),      KC_PGUP,       _______,       _______,       KC_HOME,
+        LCTL(KC_1),    LCTL(KC_2),    LCTL(LSFT(KC_TAB)), LCTL(KC_TAB), LALT(KC_TAB),    KC_MINS,       KC_PGDN,       KC_COMM,       KC_DOT,        KC_END,
+                                      _______,       _______,       _______,             LALT(KC_ENT),  _______,       _______
     ),
 
     // Function layer, one-shot or locked (see header): F-keys plus what the bcorne's LOWER number row,
@@ -127,7 +129,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_FN] = LAYOUT_split_3x5_3(
         KC_F1,         KC_F2,         KC_F3,         KC_F4,         KC_F5,               KC_F6,         KC_F7,         KC_F8,         KC_F9,         KC_F10,
         KC_F11,        KC_F12,        KC_PSCR,       LSFT(KC_TAB),  TO(_QWERTY),         FN_LOCK,       KC_VOLD,       KC_VOLU,       KC_MUTE,       KC_MSTP,
-        LCTL(KC_1),    LCTL(KC_2),    LCTL(LSFT(KC_TAB)), LCTL(KC_TAB), LALT(KC_TAB),    LALT(KC_GRV),  LALT(KC_ENT),  KC_MRWD,       KC_MFFD,       KC_NO,
+        _______,       _______,       _______,       _______,       _______,             _______,       _______,       KC_MRWD,       KC_MFFD,       KC_NO,
                                       _______,       _______,       _______,             _______,       _______,       _______
     ),
 
