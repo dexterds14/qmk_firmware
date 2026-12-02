@@ -7,8 +7,9 @@
 // What they carried now lives on:
 //   _NUM  digits on the top row + PgUp/PgDn/Home/End, tab switching
 //         (Ctrl+1/2, Ctrl+(Shift+)Tab, Alt+Tab) bottom left, Alt+` on A,
-//         Alt+Enter on the right big thumb. Locked: double-tap L
-//         enters, G leaves, H goes on to _FN.
+//         Alt+Enter on the right big thumb. Double-tap L = one-shot
+//         (one key, then back to base), triple-tap L = locked (coral
+//         breathes); G leaves, H goes on to _FN.
 //   _FN   F-keys, Print Screen, volume/media. One-shot from _NUM's H
 //         (one key, then back to _NUM); tap H twice to lock it. The second
 //         tap lands on _FN's own H (FN_LOCK), not on the OSL, so
@@ -37,12 +38,13 @@
 #define _LEADR 7
 // Phantom layers: never used for key lookups (fully transparent). Their bits
 // in layer_state signal master-local indicator state (caps lock, alt mod-lock,
-// lower layer-lock) to the slave over the layer-state sync, so the slave's
-// RGB indicator can render them.
+// lower and num layer-locks) to the slave over the layer-state sync, so the
+// slave's RGB indicator can render them.
 #define _CAPSIND 8
 #define _ALTLKIND 9
 #define _LOWLKIND 10
-#define PHANTOM_LAYERS_MASK (((layer_state_t)1 << _CAPSIND) | ((layer_state_t)1 << _ALTLKIND) | ((layer_state_t)1 << _LOWLKIND))
+#define _NUMLKIND 11
+#define PHANTOM_LAYERS_MASK (((layer_state_t)1 << _CAPSIND) | ((layer_state_t)1 << _ALTLKIND) | ((layer_state_t)1 << _LOWLKIND) | ((layer_state_t)1 << _NUMLKIND))
 
 // Outer thumbs: tap = Esc / Del, hold = Shift (a real, holdable Shift for
 // chords like sway's Alt+Shift+H/J/K/L; the S/J dances only give a one-shot).
@@ -68,7 +70,7 @@ enum custom_keycodes
     DOT_SLS = SAFE_RANGE,
     DIR_UP,
     DBL_DASH,
-    FN_LOCK     // _FN's H: locks _FN while it is a one-shot, else back to _NUM
+    FN_LOCK     // _FN's H: locks _FN while it is a one-shot, else back to (locked) _NUM
 };
 
 enum tap_dance_keys {
@@ -82,7 +84,7 @@ enum tap_dance_keys {
     TD_V_TAB,
     TD_Q_TILD,
     TD_Z_GRV,
-    TD_L_NUM      // double-tap L: move to (locked) _NUM
+    TD_L_NUM      // double-tap L: one-shot _NUM; triple-tap: move to (locked) _NUM
 };
 
 // Declare the functions to be used with your tap dance key(s)
@@ -94,12 +96,15 @@ void layr_dn_finished(tap_dance_state_t *state, void *user_data);
 void layr_dn_reset(tap_dance_state_t *state, void *user_data);
 static void layer_move_toLower(void);
 static void layer_oneshot_Lower(void);
+static void layer_move_toNum(void);
+static void layer_oneshot_Num(void);
 static uint8_t return_to_mouse = 0;
 static uint8_t move_to_lower = 0;
 static uint8_t leader_active = 0;
 static uint8_t alt_locked = 0;     // mod-lock Alt (triple-tap D, toggles on/off)
 static bool caps_state = false;     // caps lock state (direct key + tap dance G/H)
 static uint8_t lower_locked = 0;    // lower layer locked (moved to, not oneshot)
+static uint8_t num_locked = 0;      // num layer locked (triple-tap L, not the double-tap oneshot)
 
 // Fast typing detection
 static uint32_t last_keypress_time = 0;
@@ -115,7 +120,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                       ESC_SFT,       KC_BSPC,       KC_SPC,              KC_ENT,        OSL(_LEADR),   DEL_SFT
     ),
 
-    // Locked number layer. Everything transparent keeps its base behaviour, so
+    // Number layer, one-shot (L 2x) or locked (L 3x). Everything transparent keeps its base behaviour, so
     // the S/D/F/J/K dances (shift, alt, lower, raise) still work in here.
     [_NUM] = LAYOUT_split_3x5_3(
         KC_1,          KC_2,          KC_3,          KC_4,          KC_5,                KC_6,          KC_7,          KC_8,          KC_9,          KC_0,
@@ -373,7 +378,9 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max)
     }
     else if (layer_state_is(_NUM))
     {
-        rgb_paint_all(led_min, led_max, 6, 255, 255);     // coral/red-orange (hue 6), the bcorne's mouse colour
+        // locked num breathes; the one-shot stays solid (as lower does)
+        uint8_t val = layer_state_is(_NUMLKIND) ? lock_pulse_val() : 255;
+        rgb_paint_all(led_min, led_max, 6, 255, val);     // coral/red-orange (hue 6), the bcorne's mouse colour
     }
 
     return false;
@@ -395,7 +402,7 @@ static td_osm_data_t v_data = {KC_V};
 static td_osm_data_t q_data = {KC_Q};
 static td_osm_data_t z_data = {KC_Z};
 static td_osm_data_t k_data = {KC_K};
-static td_osm_data_t l_data = {KC_L};   // move to _NUM on L key
+static td_osm_data_t l_data = {KC_L};   // one-shot / locked _NUM on L key
 
 void keyboard_post_init_user(void)
 {
@@ -420,6 +427,11 @@ layer_state_t layer_state_set_user(layer_state_t state)
     {
         lower_locked = 0;
     }
+    // Same for _NUM (G's TO(_QWERTY), a one-shot that never locked, ...)
+    if (!layer_state_cmp(state, _NUM))
+    {
+        num_locked = 0;
+    }
 
     // Re-assert the phantom indicator bits from the master-local flags: the
     // layer_clear()/layer_move() calls elsewhere in this keymap would
@@ -428,6 +440,7 @@ layer_state_t layer_state_set_user(layer_state_t state)
     if (caps_state)   state |= (layer_state_t)1 << _CAPSIND;
     if (alt_locked)   state |= (layer_state_t)1 << _ALTLKIND;
     if (lower_locked) state |= (layer_state_t)1 << _LOWLKIND;
+    if (num_locked)   state |= (layer_state_t)1 << _NUMLKIND;
 
     return state;
 }
@@ -541,7 +554,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record)
             }
             else
             {
-                layer_move(_NUM);
+                layer_move_toNum();
             }
             return false;
         }
@@ -707,6 +720,22 @@ static void layer_oneshot_Lower(void)
   clear_oneshot_layer_state(ONESHOT_PRESSED);
 }
 
+static void layer_move_toNum(void)
+{
+  layer_clear();
+  layer_move(_NUM);
+  num_locked = 1;
+  // As in layer_move_toLower: push the lock into the phantom bit now
+  layer_state_set(layer_state);
+}
+
+static void layer_oneshot_Num(void)
+{
+  layer_on(_NUM);
+  set_oneshot_layer(_NUM, ONESHOT_START);
+  clear_oneshot_layer_state(ONESHOT_PRESSED);
+}
+
 // Functions that control what our tap dance key does
 void layr_dn_finished(tap_dance_state_t *state, void *user_data) {
     layr_dn_tap_state.state = cur_dance(state);
@@ -799,9 +828,10 @@ void osm_finished(tap_dance_state_t *state, void *user_data)
                     tap_code(KC_GRV);
                     break;
                 case KC_L:
-                    // locked number layer; G (TO(_QWERTY)) leaves it
-                    layer_clear();
-                    layer_move(_NUM);
+                    // one-shot number layer: one key, then back to base.
+                    // H in there is OSL(_FN): the one-shot _NUM clears on
+                    // that press, so the FN key lands and base returns.
+                    layer_oneshot_Num();
                     break;
                 default:
                     break;
@@ -824,6 +854,11 @@ void osm_finished(tap_dance_state_t *state, void *user_data)
                 // No layer transition happens here, so refresh the phantom
                 // bits explicitly to publish the lock state to the slave
                 layer_state_set(layer_state);
+            }
+            else if (data->keycode == KC_L)
+            {
+                // locked number layer; G (TO(_QWERTY)) leaves it
+                layer_move_toNum();
             }
             break;
         case TD_UNKNOWN:

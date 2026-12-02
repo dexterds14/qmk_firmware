@@ -74,7 +74,8 @@ for the RGB behaviour (same animation list, so the same effect-mode table;
 there are no knobs here, RGB brightness is on RAISE2 `U`/`I`). Differences:
 
 - Two extra layers below the bcorne ones in the stack: `_NUM`
-  (double-tap `L`, coral; digits on the top row, nav on the right outer columns) and
+  (double-tap `L` = one-shot, triple-tap = locked, coral, pulsing when locked;
+  digits on the top row, nav on the right outer columns) and
   `_FN` (`H` from `_NUM` is `OSL(_FN)`: one-shot, or tap twice to lock; F-keys,
   volume/media, tab switching). They must stay
   below LOWER/RAISE so a one-shot from inside `_NUM` overrides it.

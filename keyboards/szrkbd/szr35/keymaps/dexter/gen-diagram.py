@@ -59,7 +59,7 @@ LABELS = {
     "TD(TD_D_OSM)": td("D", "2:OSM Alt\n3:Alt lock"),
     "TD(TD_G_CAPS)": td("G", "2:Caps"), "TD(TD_H_CAPS)": td("H", "2:Caps"),
     "TD(LAYR_DOWN)": td("F", "2:Lower\nhold:Mouse"), "TD(LAYR_UP)": td("K", "2:Raise\n3:Raise2"),
-    "TD(TD_L_NUM)": td("L", "2:Num lock"),
+    "TD(TD_L_NUM)": td("L", "2:Num\n3:Num lock"),
 }
 NAMES = {"GRV": "`", "TAB": "Tab", "ENT": "Ent", "EQL": "+", "MINS": "−", "SLSH": "/", "LEFT": "←",
          "RGHT": "→", "RIGHT": "→", "UP": "↑", "DOWN": "↓"}
@@ -109,7 +109,7 @@ META = [
     ("_QWERTY", "Base (QWERTY)", "#3b5bdb",
      "Default layer. RGB shows the ambient effect (raindrops from royal blue by default)."),
     ("_NUM", "Num", "#ff3316",
-     "L 2× = locked (coral/red-orange). Digits on the top row, nav on the right outer columns. "
+     "L 2× = oneshot · L 3× = lock (coral/red-orange, pulsing when locked). Digits on the top row, nav on the right outer columns. "
      "G = back to base, H = Fn for one key (H 2× = lock Fn). Dashed keys keep their base behaviour, dances included."),
     ("_FN", "Fn", "#a8d8f0",
      "From Num: H = oneshot, H 2× = lock (pale blue). When locked, H = back to Num, G = back to base. "
