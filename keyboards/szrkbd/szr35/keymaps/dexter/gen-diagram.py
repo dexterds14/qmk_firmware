@@ -58,8 +58,8 @@ LABELS = {
     "TD(TD_S_OSM)": td("S", "2:OSM⇧"), "TD(TD_J_OSM)": td("J", "2:OSM⇧"),
     "TD(TD_D_OSM)": td("D", "2:OSM Alt\n3:Alt lock"),
     "TD(TD_G_CAPS)": td("G", "2:Caps"), "TD(TD_H_CAPS)": td("H", "2:Caps"),
-    "TD(LAYR_DOWN)": td("F", "2:Lower\nhold:Mouse"), "TD(LAYR_UP)": td("K", "2:Raise\n3:Raise2"),
-    "TD(TD_L_NUM)": td("L", "2:Num\n3:Num lock"),
+    "TD(LAYR_DOWN)": td("F", "2:Lower\nhold:Mouse"), "TD(LAYR_UP)": td("L", "2:Raise\n3:Raise2"),
+    "TD(TD_K_NUM)": td("K", "2:Num\n3:Num lock"),
 }
 NAMES = {"GRV": "`", "TAB": "Tab", "ENT": "Ent", "EQL": "+", "MINS": "−", "SLSH": "/", "LEFT": "←",
          "RGHT": "→", "RIGHT": "→", "UP": "↑", "DOWN": "↓"}
@@ -109,16 +109,16 @@ META = [
     ("_QWERTY", "Base (QWERTY)", "#3b5bdb",
      "Default layer. RGB shows the ambient effect (raindrops from royal blue by default)."),
     ("_NUM", "Num", "#ff3316",
-     "L 2× = oneshot · L 3× = lock (coral/red-orange, pulsing when locked). Digits on the top row, nav on the right outer columns. "
+     "K 2× = oneshot · K 3× = lock (coral/red-orange, pulsing when locked). Digits on the top row, nav on the right outer columns. "
      "G = back to base, H = Fn for one key (H 2× = lock Fn). Dashed keys keep their base behaviour, dances included."),
     ("_FN", "Fn", "#a8d8f0",
      "From Num: H = oneshot, H 2× = lock (pale blue). When locked, H = back to Num, G = back to base. "
      "F-keys, Print Screen, volume/media. Bottom-left row falls through to Num."),
     ("_LOWER", "Lower", "#1f7a3a",
      "F 2× = oneshot · F 2×,2× or 3× = lock (forest green, pulsing when locked). Mostly Ctrl-chords."),
-    ("_RAISE", "Raise", "#3b82f6", "K 2× = oneshot (blue). Symbols."),
+    ("_RAISE", "Raise", "#3b82f6", "L 2× = oneshot (blue). Symbols."),
     ("_RAISE2", "Raise2", "#14b8a6",
-     "K 3× = oneshot, or Raise then H = sticky (teal). RGB controls, media, arrows, bootloader, EEPROM clear."),
+     "L 3× = oneshot, or Raise then H = sticky (teal). RGB controls, media, arrows, bootloader, EEPROM clear."),
     ("_MOUSE", "Mouse", "#f5c518", "Hold F (yellow). Cursor on right half, buttons/wheel on left."),
     ("_LEADR", "Shortcuts (LEADR)", "#ef4444",
      "Right middle thumb, oneshot (red). Ctrl+Shift chords; Lead key arms the leader (magenta while recording)."),

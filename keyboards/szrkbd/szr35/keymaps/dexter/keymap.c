@@ -7,8 +7,8 @@
 // What they carried now lives on:
 //   _NUM  digits on the top row + PgUp/PgDn/Home/End, tab switching
 //         (Ctrl+1/2, Ctrl+(Shift+)Tab, Alt+Tab) bottom left, Alt+` on A,
-//         Alt+Enter on the right big thumb. Double-tap L = one-shot
-//         (one key, then back to base), triple-tap L = locked (coral
+//         Alt+Enter on the right big thumb. Double-tap K = one-shot
+//         (one key, then back to base), triple-tap K = locked (coral
 //         breathes); G leaves, H goes on to _FN.
 //   _FN   F-keys, Print Screen, volume/media. One-shot from _NUM's H
 //         (one key, then back to _NUM); tap H twice to lock it. The second
@@ -84,7 +84,7 @@ enum tap_dance_keys {
     TD_V_TAB,
     TD_Q_TILD,
     TD_Z_GRV,
-    TD_L_NUM      // double-tap L: one-shot _NUM; triple-tap: move to (locked) _NUM
+    TD_K_NUM      // double-tap K: one-shot _NUM; triple-tap: move to (locked) _NUM
 };
 
 // Declare the functions to be used with your tap dance key(s)
@@ -104,7 +104,7 @@ static uint8_t leader_active = 0;
 static uint8_t alt_locked = 0;     // mod-lock Alt (triple-tap D, toggles on/off)
 static bool caps_state = false;     // caps lock state (direct key + tap dance G/H)
 static uint8_t lower_locked = 0;    // lower layer locked (moved to, not oneshot)
-static uint8_t num_locked = 0;      // num layer locked (triple-tap L, not the double-tap oneshot)
+static uint8_t num_locked = 0;      // num layer locked (triple-tap K, not the double-tap oneshot)
 
 // Fast typing detection
 static uint32_t last_keypress_time = 0;
@@ -115,13 +115,13 @@ static bool     td_in_progress = false;
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_QWERTY] = LAYOUT_split_3x5_3(
         TD(TD_Q_TILD), KC_W,          KC_E,          KC_R,          KC_T,                KC_Y,          KC_U,          KC_I,          KC_O,          KC_P,
-        KC_A,          TD(TD_S_OSM),  TD(TD_D_OSM),  TD(LAYR_DOWN), TD(TD_G_CAPS),       TD(TD_H_CAPS), TD(TD_J_OSM),  TD(LAYR_UP),   TD(TD_L_NUM),  KC_QUOT,
+        KC_A,          TD(TD_S_OSM),  TD(TD_D_OSM),  TD(LAYR_DOWN), TD(TD_G_CAPS),       TD(TD_H_CAPS), TD(TD_J_OSM),  TD(TD_K_NUM),  TD(LAYR_UP),   KC_QUOT,
         TD(TD_Z_GRV),  KC_X,          KC_C,          TD(TD_V_TAB),  KC_B,                KC_N,          KC_M,          KC_COMM,       KC_DOT,        KC_SLSH,
                                       ESC_SFT,       KC_BSPC,       KC_SPC,              KC_ENT,        OSL(_LEADR),   DEL_SFT
     ),
 
     // Number layer, one-shot (L 2x) or locked (L 3x). Everything transparent keeps its base behaviour, so
-    // the S/D/F/J/K dances (shift, alt, lower, raise) still work in here.
+    // the S/D/F/J/L dances (shift, alt, lower, raise) still work in here.
     [_NUM] = LAYOUT_split_3x5_3(
         KC_1,          KC_2,          KC_3,          KC_4,          KC_5,                KC_6,          KC_7,          KC_8,          KC_9,          KC_0,
         LALT(KC_GRV),  _______,       _______,       _______,       TO(_QWERTY),         OSL(_FN),      KC_PGUP,       _______,       _______,       KC_HOME,
@@ -401,8 +401,8 @@ static td_osm_data_t h_data = {KC_H};
 static td_osm_data_t v_data = {KC_V};
 static td_osm_data_t q_data = {KC_Q};
 static td_osm_data_t z_data = {KC_Z};
-static td_osm_data_t k_data = {KC_K};
-static td_osm_data_t l_data = {KC_L};   // one-shot / locked _NUM on L key
+static td_osm_data_t k_data = {KC_K};   // one-shot / locked _NUM on K key
+static td_osm_data_t l_data = {KC_L};   // layer up (raise) on L key
 
 void keyboard_post_init_user(void)
 {
@@ -415,8 +415,8 @@ void keyboard_post_init_user(void)
     tap_dance_actions[TD_V_TAB].user_data = &v_data;
     tap_dance_actions[TD_Q_TILD].user_data = &q_data;
     tap_dance_actions[TD_Z_GRV].user_data = &z_data;
-    tap_dance_actions[LAYR_UP].user_data = &k_data;
-    tap_dance_actions[TD_L_NUM].user_data = &l_data;
+    tap_dance_actions[LAYR_UP].user_data = &l_data;
+    tap_dance_actions[TD_K_NUM].user_data = &k_data;
 }
 
 layer_state_t layer_state_set_user(layer_state_t state)
@@ -460,7 +460,7 @@ bool is_td_key(uint16_t keycode)
         case TD(TD_V_TAB):
         case TD(TD_Q_TILD):
         case TD(TD_Z_GRV):
-        case TD(TD_L_NUM):
+        case TD(TD_K_NUM):
             return true;
     }
 
@@ -475,7 +475,7 @@ static uint16_t td_base_keycode(uint16_t keycode)
     switch (keycode)
     {
         case TD(LAYR_DOWN):  return KC_F;
-        case TD(LAYR_UP):    return KC_K;
+        case TD(LAYR_UP):    return KC_L;
         case TD(TD_S_OSM):   return KC_S;
         case TD(TD_J_OSM):   return KC_J;
         case TD(TD_D_OSM):   return KC_D;
@@ -484,7 +484,7 @@ static uint16_t td_base_keycode(uint16_t keycode)
         case TD(TD_V_TAB):   return KC_V;
         case TD(TD_Q_TILD):  return KC_Q;
         case TD(TD_Z_GRV):   return KC_Z;
-        case TD(TD_L_NUM):   return KC_L;
+        case TD(TD_K_NUM):   return KC_K;
     }
     return KC_NO;
 }
@@ -677,7 +677,7 @@ void layr_up_finished(tap_dance_state_t *state, void *user_data)
     switch (layr_up_tap_state.state)
     {
         case TD_SINGLE_TAP:
-            tap_code(KC_K);
+            tap_code(KC_L);
             break;
         case TD_DOUBLE_TAP:
             layer_on(_RAISE);
@@ -827,7 +827,7 @@ void osm_finished(tap_dance_state_t *state, void *user_data)
                 case KC_Z:
                     tap_code(KC_GRV);
                     break;
-                case KC_L:
+                case KC_K:
                     // one-shot number layer: one key, then back to base.
                     // H in there is OSL(_FN): the one-shot _NUM clears on
                     // that press, so the FN key lands and base returns.
@@ -855,7 +855,7 @@ void osm_finished(tap_dance_state_t *state, void *user_data)
                 // bits explicitly to publish the lock state to the slave
                 layer_state_set(layer_state);
             }
-            else if (data->keycode == KC_L)
+            else if (data->keycode == KC_K)
             {
                 // locked number layer; G (TO(_QWERTY)) leaves it
                 layer_move_toNum();
@@ -886,5 +886,5 @@ tap_dance_action_t tap_dance_actions[] = {
     [TD_V_TAB]   = ACTION_TAP_DANCE_FN_ADVANCED(on_each_tap_fn, osm_finished, osm_reset),
     [TD_Q_TILD]   = ACTION_TAP_DANCE_FN_ADVANCED(on_each_tap_fn, osm_finished, osm_reset),
     [TD_Z_GRV]    = ACTION_TAP_DANCE_FN_ADVANCED(on_each_tap_fn, osm_finished, osm_reset),
-    [TD_L_NUM]    = ACTION_TAP_DANCE_FN_ADVANCED(on_each_tap_fn, osm_finished, osm_reset),
+    [TD_K_NUM]    = ACTION_TAP_DANCE_FN_ADVANCED(on_each_tap_fn, osm_finished, osm_reset),
 };
