@@ -7,9 +7,9 @@
 
 #pragma once
 
-// 8 real layers + 4 phantom indicator layers (caps/alt-lock/lower-lock/
-// num-lock, see keymap.c) = 12 bits of layer state, so 16-bit (smaller than
-// the 32-bit default)
+// 6 real layers + 3 phantom indicator layers (caps/alt-lock/lower-lock, see
+// keymap.c) = 9 bits of layer state, so 16-bit (smaller than the 32-bit
+// default)
 #define LAYER_STATE_16BIT
 
 #define TAPPING_TERM 280
