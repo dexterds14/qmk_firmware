@@ -147,7 +147,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_RAISE] = LAYOUT_split_3x5_3(
         KC_EXLM,       KC_AT,         KC_HASH,       KC_DLR,        KC_PERC,             KC_CIRC,       KC_AMPR,       KC_ASTR,       KC_LBRC,       KC_RBRC,
-        KC_COLN,       KC_EQL,        KC_UNDS,       KC_PIPE,       TO(_QWERTY),         TO(_RAISE2),   KC_LPRN,       KC_RPRN,       KC_MINS,       KC_DQUO,
+        KC_COLN,       KC_EQL,        KC_UNDS,       KC_PIPE,       TO(_QWERTY),         TO(_RAISE2),   KC_MINS,       KC_LPRN,       KC_RPRN,       KC_DQUO,
         KC_ESC,        KC_GRV,        KC_LCBR,       KC_RCBR,       KC_CIRC,             KC_MUTE,       KC_PLUS,       KC_LT,         KC_GT,         KC_QUES,
                                       _______,       _______,       TO(_QWERTY),         KC_SCLN,       _______,       _______
     ),
@@ -188,6 +188,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 
     [_LOWLKIND] = LAYOUT_split_3x5_3(
+        _______, _______, _______, _______, _______,      _______, _______, _______, _______, _______,
+        _______, _______, _______, _______, _______,      _______, _______, _______, _______, _______,
+        _______, _______, _______, _______, _______,      _______, _______, _______, _______, _______,
+                          _______,       _______,       _______,             _______,       _______,       _______
+    ),
+
+    // Every phantom layer needs a transparent block: when its bit is the
+    // highest set bit, the keymap lookup still indexes this array by layer.
+    [_NUMLKIND] = LAYOUT_split_3x5_3(
         _______, _______, _______, _______, _______,      _______, _______, _______, _______, _______,
         _______, _______, _______, _______, _______,      _______, _______, _______, _______, _______,
         _______, _______, _______, _______, _______,      _______, _______, _______, _______, _______,

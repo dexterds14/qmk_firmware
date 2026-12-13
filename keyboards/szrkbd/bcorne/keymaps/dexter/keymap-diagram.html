@@ -92,7 +92,8 @@
 <h1>szrkbd/bcorne &mdash; dexter keymap</h1>
 <p class="subtitle">Split 4&times;6 + inner-column keys + knob pushes + 3 thumbs per side.
 Gold-bordered keys are tap-dances (details below the grids). Dashed <span style="color:#4a5164">&#9661;</span> = transparent (falls through), blank = no-op.
-Layer stripe colors match the board's RGB indicator.</p>
+Layer stripe colors match the board's RGB indicator. On Num and Fn the top row,
+inner column and knob column are deliberately no-ops.</p>
 
 <div id="layers"></div>
 
@@ -101,7 +102,8 @@ Layer stripe colors match the board's RGB indicator.</p>
   <table>
     <tr><th>Key</th><th>1 tap</th><th>2 taps</th><th>Hold</th><th>3 taps</th></tr>
     <tr><td>F</td><td>f</td><td>Lower oneshot (2&times; again &rarr; lock)</td><td>Mouse layer</td><td>Lower lock</td></tr>
-    <tr><td>K</td><td>k</td><td>Raise oneshot</td><td>&mdash;</td><td>Raise2 oneshot</td></tr>
+    <tr><td>K</td><td>k</td><td>Num oneshot</td><td>&mdash;</td><td>Num lock</td></tr>
+    <tr><td>L</td><td>l</td><td>Raise oneshot</td><td>&mdash;</td><td>Raise2 oneshot</td></tr>
     <tr><td>S / J</td><td>s / j</td><td>Oneshot Shift</td><td>&mdash;</td><td>&mdash;</td></tr>
     <tr><td>D</td><td>d</td><td>Oneshot Alt</td><td>&mdash;</td><td>Alt mod-lock toggle (purple pulse)</td></tr>
     <tr><td>G / H</td><td>g / h</td><td>Caps Lock toggle (white pulse)</td><td>&mdash;</td><td>&mdash;</td></tr>
@@ -131,6 +133,8 @@ Layer stripe colors match the board's RGB indicator.</p>
       <table>
         <tr><th>Layer</th><th>Left knob</th><th>Right knob</th></tr>
         <tr><td>Base</td><td>Volume &minus;/+</td><td>PgUp / PgDn</td></tr>
+        <tr><td>Num</td><td>(falls through)</td><td>(falls through)</td></tr>
+        <tr><td>Fn</td><td>(falls through)</td><td>(falls through)</td></tr>
         <tr><td>Lower</td><td>Ctrl+Shift+Tab / Ctrl+Tab</td><td>Alt+&larr; / Alt+&rarr;</td></tr>
         <tr><td>Raise</td><td>(falls through)</td><td>Rewind / Fast-fwd</td></tr>
         <tr><td>Raise2</td><td>RGB prev/next effect</td><td>RGB brightness &minus;/+</td></tr>
@@ -155,114 +159,1885 @@ function sm(m, s)   { return { m, s, cls: "small" }; }
 // (row 0 col 6 is a gap). Right: col 0 = inner/knob col, cols 1-6 main.
 // Thumbs: 3 keys, listed inner->outer.
 const LAYERS = [
-{
-  name: "Base (QWERTY)", color: "#8a8f9c",
-  how: "Default layer. RGB shows the ambient matrix effect.",
-  left: [
-    ["1", "2", "3", "4", "5", "/", {m:"",cls:"gap"}],
-    [td("Q","2:~"), "W", "E", "R", "T", "`", sm("PgUp","inner")],
-    ["A", td("S","2:OSM⇧"), td("D","2:OSM Alt\n3:Alt lock"), td("F","2:Lower\nhold:Mouse"), td("G","2:Caps"), sm("OSM ⇧"), sm("PgDn","inner")],
-    [td("Z","2:`"), "X", "C", td("V","2:Tab"), "B", "Tab", kn("BOOT","push")],
+ {
+  "name": "Base (QWERTY)",
+  "color": "#8a8f9c",
+  "how": "Default layer. RGB shows the ambient matrix effect.",
+  "left": [
+   [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "/",
+    {
+     "m": "",
+     "cls": "gap"
+    }
+   ],
+   [
+    {
+     "m": "Q",
+     "s": "2:~",
+     "cls": "td"
+    },
+    "W",
+    "E",
+    "R",
+    "T",
+    "`",
+    {
+     "m": "PgUp",
+     "s": "",
+     "cls": "small"
+    }
+   ],
+   [
+    "A",
+    {
+     "m": "S",
+     "s": "2:OSM⇧",
+     "cls": "td"
+    },
+    {
+     "m": "D",
+     "s": "2:OSM Alt\n3:Alt lock",
+     "cls": "td"
+    },
+    {
+     "m": "F",
+     "s": "2:Lower\nhold:Mouse",
+     "cls": "td"
+    },
+    {
+     "m": "G",
+     "s": "2:Caps",
+     "cls": "td"
+    },
+    {
+     "m": "OSM ⇧",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "PgDn",
+     "s": "",
+     "cls": "small"
+    }
+   ],
+   [
+    {
+     "m": "Z",
+     "s": "2:`",
+     "cls": "td"
+    },
+    "X",
+    "C",
+    {
+     "m": "V",
+     "s": "2:Tab",
+     "cls": "td"
+    },
+    "B",
+    "Tab",
+    {
+     "m": "BOOT",
+     "s": "push",
+     "cls": "knob small"
+    }
+   ]
   ],
-  right: [
-    [{m:"",cls:"gap"}, "+", "6", "7", "8", "9", "0"],
-    [sm("Alt","inner"), "-", "Y", "U", "I", "O", "P"],
-    [sm("Ctrl","inner"), sm("OSM ⇧"), td("H","2:Caps"), td("J","2:OSM⇧"), td("K","2:Raise\n3:Raise2"), "L", "'"],
-    [kn("BOOT","push"), ";", "N", "M", ",", ".", "/"],
+  "right": [
+   [
+    {
+     "m": "",
+     "cls": "gap"
+    },
+    "+",
+    "6",
+    "7",
+    "8",
+    "9",
+    "0"
+   ],
+   [
+    {
+     "m": "Alt",
+     "s": "inner",
+     "cls": "small"
+    },
+    "-",
+    "Y",
+    "U",
+    "I",
+    "O",
+    "P"
+   ],
+   [
+    {
+     "m": "Ctrl",
+     "s": "inner",
+     "cls": "small"
+    },
+    {
+     "m": "OSM ⇧",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "H",
+     "s": "2:Caps",
+     "cls": "td"
+    },
+    {
+     "m": "J",
+     "s": "2:OSM⇧",
+     "cls": "td"
+    },
+    {
+     "m": "K",
+     "s": "2:Num\n3:Num lock",
+     "cls": "td"
+    },
+    {
+     "m": "L",
+     "s": "2:Raise\n3:Raise2",
+     "cls": "td"
+    },
+    "'"
+   ],
+   [
+    {
+     "m": "BOOT",
+     "s": "push",
+     "cls": "knob small"
+    },
+    ";",
+    "N",
+    "M",
+    ",",
+    ".",
+    "/"
+   ]
   ],
-  lthumbs: ["Esc", "Bksp", "Space"],
-  rthumbs: ["Del", lk("Lead","oneshot"), "Enter"],
-},
-{
-  name: "Lower", color: "#25c05a",
-  how: "F 2× = oneshot · F 2×,2× or 3× = lock (green, pulsing when locked). Mostly Ctrl-chords.",
-  left: [
-    [sm("C-1"), sm("C-2"), sm("C-Tab"), sm("C-S-Tab"), sm("S-Tab"), "Bksp", {m:"",cls:"gap"}],
-    [sm("C-q"), sm("C-w"), "Alt", sm("C-r"), sm("C-t"), sm("A-`"), sm("Home","inner")],
-    [sm("C-a"), sm("C-s"), sm("C-d"), sm("C-f"), sm("C-0"), sm("A-Tab"), sm("End","inner")],
-    [sm("C-z"), sm("C-x"), sm("C-c"), sm("C-v"), sm("C-b"), sm("S-Tab"), kn("","push")],
+  "lthumbs": [
+   "Esc",
+   "Bksp",
+   "Space"
   ],
-  right: [
-    [{m:"",cls:"gap"}, "PgUp", sm("A-Ent"), sm("A-←"), sm("A-→"), sm("C-Tab"), "Del"],
-    [sm("PgUp","inner"), "Home", sm("C-y"), sm("C-u"), sm("C-i"), sm("C-o"), sm("C-p")],
-    [sm("PgDn","inner"), "End", lk("Base","to layer"), "↑", "←", "↓", "→"],
-    [kn("","push"), "PgDn", sm("C-n"), sm("--","macro"), sm("./","macro"), sm("../","macro"), sm("C-/")],
+  "rthumbs": [
+   "Del",
+   {
+    "m": "Lead",
+    "s": "oneshot",
+    "cls": "layerkey small"
+   },
+   "Enter"
+  ]
+ },
+ {
+  "name": "Num",
+  "color": "#ff3316",
+  "how": "K 2× = oneshot · K 3× = lock (coral, pulsing when locked). Digits on the letter rows, PgUp/PgDn/Home/End on the right, tab switching bottom left. G = back to base, H = Fn for one key (H 2× = lock Fn). Dashed keys keep their base behaviour, dances included.",
+  "left": [
+   [
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "gap"
+    }
+   ],
+   [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    }
+   ],
+   [
+    {
+     "m": "A-`",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "Base",
+     "s": "to layer",
+     "cls": "layerkey small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    }
+   ],
+   [
+    {
+     "m": "C-1",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-2",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-S-Tab",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-Tab",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "A-Tab",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "s": "push",
+     "cls": "knob small"
+    }
+   ]
   ],
-  lthumbs: ["Space", "Shift", "Ctrl"],
-  rthumbs: ["Del", "Bksp", "Enter"],
-},
-{
-  name: "Raise", color: "#3b82f6",
-  how: "K 2× = oneshot (blue). Symbols and F-keys.",
-  left: [
-    ["F1", "F2", "F3", "F4", "F5", "F12", {m:"",cls:"gap"}],
-    ["!", "@", "#", "$", "%", "`", sm("⏯","inner")],
-    [":", "=", "_", "|", lk("Base","to layer"), "Esc", sm("⏹","inner")],
-    ["Esc", "`", "{", "}", "^", sm("PrtSc"), kn("","push")],
+  "right": [
+   [
+    {
+     "m": "",
+     "cls": "gap"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    }
+   ],
+   [
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    "6",
+    "7",
+    "8",
+    "9",
+    "0"
+   ],
+   [
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "Fn",
+     "s": "oneshot\n2×:lock",
+     "cls": "layerkey small"
+    },
+    {
+     "m": "PgUp",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "Home",
+     "s": "",
+     "cls": "small"
+    }
+   ],
+   [
+    {
+     "m": "",
+     "s": "push",
+     "cls": "knob small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    "-",
+    {
+     "m": "PgDn",
+     "s": "",
+     "cls": "small"
+    },
+    ",",
+    ".",
+    "End"
+   ]
   ],
-  right: [
-    [{m:"",cls:"gap"}, "F11", "F6", "F7", "F8", "F9", "F10"],
-    [sm("Vol+","inner"), "+", "^", "&", "*", "[", "]"],
-    [sm("Vol-","inner"), "=", lk("Raise2","to layer"), "(", ")", "-", "\""],
-    [kn("","push"), ";", sm("Mute"), X, "<", ">", "?"],
+  "lthumbs": [
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "▽",
+    "cls": "trans"
+   }
   ],
-  lthumbs: [T, T, lk("Base","to layer")],
-  rthumbs: [T, T, ";"],
-},
-{
-  name: "Raise2", color: "#14b8a6",
-  how: "K 3× = oneshot (teal). RGB controls, media, arrows. EEPROM clear on the left inner key above the knob (out of the way).",
-  left: [
-    ["F1", "F2", "F3", "F4", "F5", "F12", {m:"",cls:"gap"}],
-    [sm("BOOT"), T, X, lk("Raise","to layer"), X, X, {...X}],
-    ["←", "↑", "↓", "→", lk("Base","to layer"), T, sm("EEPROM","clear")],
-    [T, T, T, T, "(", T, kn("RGB","toggle")],
+  "rthumbs": [
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "A-Ent",
+    "s": "",
+    "cls": "small"
+   }
+  ]
+ },
+ {
+  "name": "Fn",
+  "color": "#a8d8f0",
+  "how": "From Num: H = oneshot, H 2× = lock (pale blue). When locked, H = back to Num, G = back to base. F-keys, Print Screen, volume/media.",
+  "left": [
+   [
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "gap"
+    }
+   ],
+   [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    }
+   ],
+   [
+    "F11",
+    "F12",
+    {
+     "m": "PrtSc",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "S-Tab",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Base",
+     "s": "to layer",
+     "cls": "layerkey small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    }
+   ],
+   [
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "s": "push",
+     "cls": "knob small"
+    }
+   ]
   ],
-  right: [
-    [{m:"",cls:"gap"}, "F11", "F6", "F7", "F8", "F9", "F10"],
-    [{...X}, X, lk("Base","to layer"), X, X, X, sm("BOOT")],
-    [{...X}, sm("Vol+"), ")", "⏮", "⏯", "⏭", T],
-    [kn("","push"), sm("Spd+"), sm("RGB","toggle"), sm("RGB","next fx"), sm("Hue+"), sm("Sat+"), sm("Spd-")],
+  "right": [
+   [
+    {
+     "m": "",
+     "cls": "gap"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    }
+   ],
+   [
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10"
+   ],
+   [
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "Num",
+     "s": "after 1-shot:\nlock Fn",
+     "cls": "layerkey small"
+    },
+    {
+     "m": "Vol-",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Vol+",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Mute",
+     "s": "",
+     "cls": "small"
+    },
+    "⏹"
+   ],
+   [
+    {
+     "m": "",
+     "s": "push",
+     "cls": "knob small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    "⏪",
+    "⏩",
+    {
+     "m": "",
+     "cls": "none"
+    }
+   ]
   ],
-  lthumbs: [T, T, lk("Raise","to layer")],
-  rthumbs: [T, T, lk("Base","to layer")],
-},
-{
-  name: "Mouse", color: "#ff3316",
-  how: "Hold F (coral/red-orange). Cursor on right half, buttons/wheel on left.",
-  left: [
-    ["F1", "F2", "F3", "F4", "F5", "F12", {m:"",cls:"gap"}],
-    [T, X, X, X, X, X, sm("Alt","inner")],
-    [sm("Whl←"), sm("Whl→"), sm("Btn2"), sm("Btn1"), X, sm("Btn3"), lk("Lead","inner\noneshot")],
-    ["⇧", "Tab", sm("Whl↑"), sm("Whl↓"), X, X, kn("Btn1","push")],
+  "lthumbs": [
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "▽",
+    "cls": "trans"
+   }
   ],
-  right: [
-    [{m:"",cls:"gap"}, "F11", "F6", "F7", "F8", "F9", "F10"],
-    [T, X, X, sm("Whl↑"), sm("Whl↓"), "+", "-"],
-    [T, X, lk("Base","to layer"), sm("Ms↑"), sm("Ms←"), sm("Ms↓"), sm("Ms→")],
-    [kn("Btn2","push"), X, X, X, X, X, X],
+  "rthumbs": [
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "▽",
+    "cls": "trans"
+   }
+  ]
+ },
+ {
+  "name": "Lower",
+  "color": "#25c05a",
+  "how": "F 2× = oneshot · F 2×,2× or 3× = lock (green, pulsing when locked). Mostly Ctrl-chords.",
+  "left": [
+   [
+    {
+     "m": "C-1",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-2",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-Tab",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-S-Tab",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "S-Tab",
+     "s": "",
+     "cls": "small"
+    },
+    "Bksp",
+    {
+     "m": "",
+     "cls": "gap"
+    }
+   ],
+   [
+    {
+     "m": "C-q",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-w",
+     "s": "",
+     "cls": "small"
+    },
+    "Alt",
+    {
+     "m": "C-r",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-t",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "A-`",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Home",
+     "s": "",
+     "cls": "small"
+    }
+   ],
+   [
+    {
+     "m": "C-a",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-s",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-d",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-f",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-0",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "A-Tab",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "End",
+     "s": "inner",
+     "cls": "small"
+    }
+   ],
+   [
+    {
+     "m": "C-z",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-x",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-c",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-v",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-b",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "S-Tab",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "s": "push",
+     "cls": "knob small"
+    }
+   ]
   ],
-  lthumbs: ["Ctrl", td("F","layer TD"), "Space"],
-  rthumbs: ["Ctrl", lk("Base","to layer"), "Enter"],
-},
-{
-  name: "Shortcuts (LEADR)", color: "#ef4444",
-  how: "Right middle thumb, oneshot (red). Ctrl+Shift chords; Lead key re-arms the leader (magenta while recording).",
-  left: [
-    [X, X, X, sm("A-F4"), X, X, {m:"",cls:"gap"}],
-    [sm("C-`"), X, sm("C-S-e"), sm("C-S-r"), sm("C-S-t"), X, lk("Lead","inner")],
-    [sm("C-S-a"), sm("C-S-s"), sm("A-S-d"), sm("C-S-f"), lk("Base","to layer"), X, {m:"▽",cls:"trans"}],
-    [sm("C-S-z"), X, sm("C-S-c"), sm("C-S-v"), X, X, kn("","push")],
+  "right": [
+   [
+    {
+     "m": "",
+     "cls": "gap"
+    },
+    {
+     "m": "PgUp",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "A-Ent",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "A-←",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "A-→",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-Tab",
+     "s": "",
+     "cls": "small"
+    },
+    "Del"
+   ],
+   [
+    {
+     "m": "PgUp",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Home",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-y",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-u",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-i",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-o",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-p",
+     "s": "",
+     "cls": "small"
+    }
+   ],
+   [
+    {
+     "m": "PgDn",
+     "s": "",
+     "cls": "small"
+    },
+    "End",
+    {
+     "m": "Base",
+     "s": "to layer",
+     "cls": "layerkey small"
+    },
+    "↑",
+    "←",
+    "↓",
+    "→"
+   ],
+   [
+    {
+     "m": "",
+     "s": "push",
+     "cls": "knob small"
+    },
+    {
+     "m": "PgDn",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-n",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "--",
+     "s": "macro",
+     "cls": "small"
+    },
+    {
+     "m": "./",
+     "s": "macro",
+     "cls": "small"
+    },
+    {
+     "m": "../",
+     "s": "macro",
+     "cls": "small"
+    },
+    {
+     "m": "C-/",
+     "s": "",
+     "cls": "small"
+    }
+   ]
   ],
-  right: [
-    [{m:"",cls:"gap"}, X, X, X, X, X, X],
-    [sm("=","inner"), sm("C-S-+"), X, X, X, sm("C-S-o"), sm("C-S-p")],
-    [{m:"▽",cls:"trans"}, sm("C-S-−"), X, sm("A-↑"), sm("A-←"), sm("A-↓"), sm("A-→")],
-    [kn("","push"), sm("C-Ent"), sm("C-S-n"), X, X, sm("./","macro"), X],
+  "lthumbs": [
+   "Space",
+   "⇧",
+   "Ctrl"
   ],
-  lthumbs: [T, T, T],
-  rthumbs: [T, lk("Lead","leader"), lk("Lock","stay here")],
-},
+  "rthumbs": [
+   "Del",
+   "Bksp",
+   "Enter"
+  ]
+ },
+ {
+  "name": "Raise",
+  "color": "#3b82f6",
+  "how": "L 2× = oneshot (blue). Symbols and F-keys.",
+  "left": [
+   [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F12",
+    {
+     "m": "",
+     "cls": "gap"
+    }
+   ],
+   [
+    "!",
+    "@",
+    "#",
+    "$",
+    "%",
+    "`",
+    {
+     "m": "⏯",
+     "s": "inner",
+     "cls": "small"
+    }
+   ],
+   [
+    ":",
+    "=",
+    "_",
+    "|",
+    {
+     "m": "Base",
+     "s": "to layer",
+     "cls": "layerkey small"
+    },
+    "Esc",
+    {
+     "m": "⏹",
+     "s": "inner",
+     "cls": "small"
+    }
+   ],
+   [
+    "Esc",
+    "`",
+    "{",
+    "}",
+    "^",
+    {
+     "m": "PrtSc",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "s": "push",
+     "cls": "knob small"
+    }
+   ]
+  ],
+  "right": [
+   [
+    {
+     "m": "",
+     "cls": "gap"
+    },
+    "F11",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10"
+   ],
+   [
+    {
+     "m": "Vol+",
+     "s": "",
+     "cls": "small"
+    },
+    "+",
+    "^",
+    "&",
+    "*",
+    "[",
+    "]"
+   ],
+   [
+    {
+     "m": "Vol-",
+     "s": "",
+     "cls": "small"
+    },
+    "=",
+    {
+     "m": "Raise2",
+     "s": "to layer",
+     "cls": "layerkey small"
+    },
+    "-",
+    "(",
+    ")",
+    "\""
+   ],
+   [
+    {
+     "m": "",
+     "s": "push",
+     "cls": "knob small"
+    },
+    ";",
+    {
+     "m": "Mute",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    "<",
+    ">",
+    "?"
+   ]
+  ],
+  "lthumbs": [
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "Base",
+    "s": "to layer",
+    "cls": "layerkey small"
+   }
+  ],
+  "rthumbs": [
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   ";"
+  ]
+ },
+ {
+  "name": "Raise2",
+  "color": "#14b8a6",
+  "how": "L 3× = oneshot, or Raise then H = sticky (teal). RGB controls, media, arrows. EEPROM clear on the left inner key above the knob (out of the way).",
+  "left": [
+   [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F12",
+    {
+     "m": "",
+     "cls": "gap"
+    }
+   ],
+   [
+    {
+     "m": "BOOT",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "Raise",
+     "s": "to layer",
+     "cls": "layerkey small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    }
+   ],
+   [
+    "←",
+    "↑",
+    "↓",
+    "→",
+    {
+     "m": "Base",
+     "s": "to layer",
+     "cls": "layerkey small"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "EEPROM",
+     "s": "clear",
+     "cls": "small"
+    }
+   ],
+   [
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    "(",
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "RGB",
+     "s": "toggle",
+     "cls": "knob small"
+    }
+   ]
+  ],
+  "right": [
+   [
+    {
+     "m": "",
+     "cls": "gap"
+    },
+    "F11",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10"
+   ],
+   [
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "Base",
+     "s": "to layer",
+     "cls": "layerkey small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "BOOT",
+     "s": "",
+     "cls": "small"
+    }
+   ],
+   [
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "Vol+",
+     "s": "",
+     "cls": "small"
+    },
+    ")",
+    "⏮",
+    "⏯",
+    "⏭",
+    {
+     "m": "▽",
+     "cls": "trans"
+    }
+   ],
+   [
+    {
+     "m": "",
+     "s": "push",
+     "cls": "knob small"
+    },
+    {
+     "m": "Spd+",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "RGB",
+     "s": "toggle",
+     "cls": "small"
+    },
+    {
+     "m": "RGB",
+     "s": "next fx",
+     "cls": "small"
+    },
+    {
+     "m": "Hue+",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Sat+",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Spd-",
+     "s": "",
+     "cls": "small"
+    }
+   ]
+  ],
+  "lthumbs": [
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "Raise",
+    "s": "to layer",
+    "cls": "layerkey small"
+   }
+  ],
+  "rthumbs": [
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "Base",
+    "s": "to layer",
+    "cls": "layerkey small"
+   }
+  ]
+ },
+ {
+  "name": "Mouse",
+  "color": "#ffb300",
+  "how": "Hold F (clear yellow). Cursor on right half, buttons/wheel on left.",
+  "left": [
+   [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F12",
+    {
+     "m": "",
+     "cls": "gap"
+    }
+   ],
+   [
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "Alt",
+     "s": "inner",
+     "cls": "small"
+    }
+   ],
+   [
+    {
+     "m": "Whl←",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Whl→",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Btn2",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Btn1",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "Btn3",
+     "s": "middle",
+     "cls": "small"
+    },
+    {
+     "m": "Lead",
+     "s": "oneshot",
+     "cls": "layerkey small"
+    }
+   ],
+   [
+    "⇧",
+    "Tab",
+    {
+     "m": "Whl↑",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Whl↓",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "Btn1",
+     "s": "push",
+     "cls": "knob small"
+    }
+   ]
+  ],
+  "right": [
+   [
+    {
+     "m": "",
+     "cls": "gap"
+    },
+    "F11",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10"
+   ],
+   [
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "Whl↑",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Whl↓",
+     "s": "",
+     "cls": "small"
+    },
+    "+",
+    "-"
+   ],
+   [
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "Base",
+     "s": "to layer",
+     "cls": "layerkey small"
+    },
+    {
+     "m": "Ms↑",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Ms←",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Ms↓",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Ms→",
+     "s": "",
+     "cls": "small"
+    }
+   ],
+   [
+    {
+     "m": "Btn2",
+     "s": "push",
+     "cls": "knob small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    }
+   ]
+  ],
+  "lthumbs": [
+   "Ctrl",
+   {
+    "m": "F",
+    "s": "2:Lower\nhold:Mouse",
+    "cls": "td"
+   },
+   "Space"
+  ],
+  "rthumbs": [
+   "Ctrl",
+   {
+    "m": "Base",
+    "s": "to layer",
+    "cls": "layerkey small"
+   },
+   "Enter"
+  ]
+ },
+ {
+  "name": "Shortcuts (LEADR)",
+  "color": "#ef4444",
+  "how": "Right middle thumb, oneshot (red). Ctrl+Shift chords; Lead key re-arms the leader (magenta while recording).",
+  "left": [
+   [
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "A-F4",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "gap"
+    }
+   ],
+   [
+    {
+     "m": "C-`",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "C-S-e",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-S-r",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-S-t",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "Lead",
+     "s": "leader",
+     "cls": "layerkey small"
+    }
+   ],
+   [
+    {
+     "m": "C-S-a",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-S-s",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "A-S-d",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-S-f",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "Base",
+     "s": "to layer",
+     "cls": "layerkey small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "▽",
+     "cls": "trans"
+    }
+   ],
+   [
+    {
+     "m": "C-S-z",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "C-S-c",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-S-v",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "s": "push",
+     "cls": "knob small"
+    }
+   ]
+  ],
+  "right": [
+   [
+    {
+     "m": "",
+     "cls": "gap"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    }
+   ],
+   [
+    {
+     "m": "=",
+     "s": "inner",
+     "cls": "small"
+    },
+    {
+     "m": "C-S-+",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "C-S-o",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-S-p",
+     "s": "",
+     "cls": "small"
+    }
+   ],
+   [
+    {
+     "m": "▽",
+     "cls": "trans"
+    },
+    {
+     "m": "C-S-−",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "A-↑",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "A-←",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "A-↓",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "A-→",
+     "s": "",
+     "cls": "small"
+    }
+   ],
+   [
+    {
+     "m": "",
+     "s": "push",
+     "cls": "knob small"
+    },
+    {
+     "m": "C-Ent",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "C-S-n",
+     "s": "",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    },
+    {
+     "m": "./",
+     "s": "macro",
+     "cls": "small"
+    },
+    {
+     "m": "",
+     "cls": "none"
+    }
+   ]
+  ],
+  "lthumbs": [
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "▽",
+    "cls": "trans"
+   }
+  ],
+  "rthumbs": [
+   {
+    "m": "▽",
+    "cls": "trans"
+   },
+   {
+    "m": "Lead",
+    "s": "leader",
+    "cls": "layerkey small"
+   },
+   {
+    "m": "Lock",
+    "s": "stay here",
+    "cls": "layerkey small"
+   }
+  ]
+ }
 ];
 
 function keyEl(spec, extraCls) {
