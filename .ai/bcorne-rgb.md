@@ -18,9 +18,12 @@ File:line refs are to the state on 2026-09-17 and may drift.
 - The user's preferred look ("sparkling orange" / rust) is **`PIXEL_FRACTAL_OK` at hue
   roughly 16–32**, set at runtime and therefore lost on every EEPROM wipe. As of 2026-09-17 it
   is NOT the compiled default (see §7).
-- Split: `keyboard.json` enables `split.transport.sync.rgb_matrix`, and core memcpys the whole
-  `rgb_matrix_config` master→slave (`quantum/split_common/transactions.c`). Both halves always
-  share one config; a colour difference between halves is not a config-sync issue.
+- Split: `rgb_matrix.split_count` in `keyboard.json` defines `RGB_MATRIX_SPLIT`
+  (`data/mappings/info_config.hjson`), and with it core memcpys the whole `rgb_matrix_config`
+  master→slave (`quantum/split_common/transactions.c`). There is no `split.transport.sync`
+  block in the bcorne's `keyboard.json`, and none is needed for this (corrected 2026-12-11).
+  Both halves always share one config; a colour difference between halves is not a
+  config-sync issue.
 
 ## 2. The control surface (RAISE2 layer, `_RAISE2` = layer 3)
 
@@ -42,12 +45,15 @@ There is **no `RM_HUED` and no `RM_SATD` bound**: hue and sat can only be steppe
 (they wrap). Core inverts every RM_* key when Shift is in `get_mods()` at release
 (`quantum/process_keycode/process_rgb_matrix.c`, the `shifted` checks).
 
-RM_* keys fire on key **release** (`process_rgb_matrix.c`: `if (!record->event.pressed)`),
-not press. A keycode that seems "consumed but inert" is not proof it fired.
+RM_* keys fire on key **press**: the dexter `config.h` sets `RGB_TRIGGER_ON_KEYDOWN`
+(2026-12-11). QMK's default is key-up (`process_rgb_matrix.c`), and on a one-shot layer that
+default fires every RM_* key **twice** (see §2a). A keycode that seems "consumed but inert" is
+not proof it fired.
 
 Reaching RAISE2:
 - **Triple-tap `K`** → RAISE2 as a **one-shot**: it drops back to base after the next
-  key or knob event. Ideal for "one adjustment, then look" (step-and-preview).
+  key or knob event. Good for "one adjustment, then look" (step-and-preview), but only with
+  firmware built after 2026-12-11; before that, every RM_* key here fired twice (§2a).
 - **Double-tap `K`** → one-shot RAISE, then press **`TO(_RAISE2)`** (on the `H` key of the
   RAISE layer) → **sticky** RAISE2 until `TO(_QWERTY)`. Use for many taps in a row.
 
@@ -57,6 +63,32 @@ Consequence: **nothing about the effect or colour is visible while on RAISE2.** 
 adjustments are made blind, then verified after `TO(_QWERTY)`. Any "it went teal" report
 made while on RAISE2 is the overlay, not the effect. A teal that *sparkles/twinkles* is NOT
 the overlay (the overlay is uniform and still).
+
+## 2a. Why RM_* keys fired twice on a one-shot layer (fixed 2026-12-11)
+
+Established from QMK core source on 2026-12-11 (szr35, which shares this keymap's structure;
+the user reported "RGB toggle on one-shot RAISE2 comes on momentarily, won't stay on").
+Confirmed on hardware only in the sense that sticky RAISE2 + `N` worked where one-shot did not.
+
+- When a key is pressed on a one-shot layer whose layer key is already released, and the press
+  reaches `process_action`, core clears the one-shot and immediately processes a **synthetic
+  release** of that key with the one-shot layer re-enabled (`quantum/action.c`,
+  `do_release_oneshot`). The physical release still arrives later and resolves to the same
+  keycode through the source-layer cache (`get_event_keycode` in `quantum/quantum.c` reads the
+  cache on release and never clears it). Every such key gets two releases.
+- Ordinary keys don't care (the second key-up is a no-op). Keys that act on press and do
+  nothing on release (`TO()` = `ACTION_LAYER_SET(layer, ON_PRESS)`, `QK_LEAD`, which starts the
+  sequence and returns true) do get the synthetic release, harmlessly. Keys consumed on press
+  (`QK_BOOT`, `EE_CLR`, the custom macros returning false from `process_record_user`) never
+  reach `process_action`, so get none. RM_* keys with QMK's default key-up trigger fired on both releases:
+  `RM_TOGG` = on while held, off on release; `RM_NEXT`/`RM_HUEU`/value/speed = two steps.
+  Encoder-map events take the same path.
+- `RGB_TRIGGER_ON_KEYDOWN` makes `process_rgb_matrix` act on the press and return false, so
+  `process_record` clears the one-shot itself (`quantum/action.c`, `process_record`) without a
+  synthetic release.
+- A visible side effect that remains, and is QMK's normal behaviour: keys on a one-shot layer
+  are tapped on press, so they cannot be held or auto-repeat (predicted from the code, not yet
+  checked on hardware).
 
 ## 3. Effect mode order (deterministic)
 
@@ -103,6 +135,12 @@ twinkle (28/29), one or two `M` taps reaches 30. From `SOLID_COLOR`, 29 `M` taps
 (or one CCW detent to land on 29, then `M` once).
 
 Fix candidate (NOT applied, NOT tested): `ENCODER_RESOLUTION` 4 in `keyboard.json`.
+
+Alternative cause, found 2026-12-11 and untested: if the double steps were seen on the
+**one-shot** RAISE2 (triple-tap `K`), the one-shot double fire in §2a produces exactly two
+steps per event. It does not explain the occasional three. Before changing
+`ENCODER_RESOLUTION`, flash a build with `RGB_TRIGGER_ON_KEYDOWN` and count steps per detent on
+the one-shot RAISE2 and on the sticky RAISE2 separately.
 
 ## 5. Hue stepping
 
@@ -153,3 +191,8 @@ Only trust these tests, never "it looks solid":
 - Treating "no character typed" as proof an RM_* key fired. A dead slot is also silent.
 - Reasoning one data point at a time when the code makes the answer deterministic (mode table,
   step sizes, wrap logic). Compute the table first.
+- Diagnosing "RGB on while the key is held, off on release" as brightness at zero (2026-12-11,
+  szr35). The layer overlays paint at the brightness cap whatever the configured value, so a
+  zero brightness does look like "lit only on RAISE2", but the timing (on for the length of the
+  press) pointed at the one-shot double fire (§2a). Ask which route was used (one-shot or
+  sticky RAISE2) before theorising.
