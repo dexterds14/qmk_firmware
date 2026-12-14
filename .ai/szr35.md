@@ -84,5 +84,9 @@ there are no knobs here, RGB brightness is on RAISE2 `U`/`I`). Differences:
 - Leader sequence for sway lock is `C, I` (the bcorne's used its centre Ctrl key).
 - Default look is `RAINDROPS` from hue 165 at speed 230; indicator pulses are
   rescaled to the brightness cap of 50.
+- `config.h` sets `RGB_TRIGGER_ON_KEYDOWN` (2026-12-11). Without it, every RM_*
+  key on the one-shot RAISE2 (triple-tap `L`) fires twice: `N` (`RM_TOGG`) turned
+  the RGB on while held and off on release. Mechanism in `.ai/bcorne-rgb.md` §2a.
+  Sticky RAISE2 (double-tap `L`, then `H`) was never affected.
 - `keymap-diagram.html` is generated: edit `keymap.c`, then run
   `keymaps/dexter/gen-diagram.py` (it fails on any keycode it has no label for).

@@ -61,3 +61,12 @@
 #undef RGB_MATRIX_DEFAULT_SPD
 #define RGB_MATRIX_DEFAULT_SPD 230
 #define RGB_MATRIX_SLEEP
+
+// RM_* keys act on key-down instead of QMK's default key-up. On a one-shot
+// layer (triple-tap L = one-shot RAISE2) QMK sends a synthetic release the
+// moment a key goes down (quantum/action.c, do_release_oneshot), and the real
+// release follows, so a key-up RM_* key fired twice: RM_TOGG switched the RGB
+// on while N was held and off again on release, RM_NEXT stepped two effects.
+// Acting on the press consumes it before process_action, so no synthetic
+// release is generated and the one-shot still drops back to base.
+#define RGB_TRIGGER_ON_KEYDOWN
