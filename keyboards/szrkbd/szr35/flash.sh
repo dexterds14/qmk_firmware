@@ -36,6 +36,12 @@
 # - A dd error is not conclusive: on success the board reboots out from
 #   under the final write; on failure writes die midway. Only what
 #   re-enumerates afterwards is trustworthy.
+# - Check the drive is writable before blaming the bootloader. On
+#   2026-12-17 a udev rule ran `blockdev --setro` on every USB disk, so dd
+#   failed at once with "Read-only file system". write_uf2 then returned
+#   the trailing sync's status, so every attempt logged "Write completed
+#   in 0s" and looked like the wedged-bootloader case above. The script
+#   now stops on a read-only block device and reports dd's own status.
 
 UF2="${1:-$(cd "$(dirname "$0")/../../.." && pwd)/.build/szrkbd_szr35_default.uf2}"
 
@@ -46,6 +52,7 @@ fi
 
 # One write. bs=512 = one UF2 block per synchronous command, so a stall
 # holds minimal data in flight. (GNU dd on Linux; plain cp on macOS.)
+# Returns the dd/cp status: the trailing sync must not mask a failure.
 write_uf2() {
     if dd --version 2>/dev/null | grep -q GNU; then
         dd if="$UF2" of="$1/$(basename "$UF2")" bs=512 \
@@ -53,7 +60,9 @@ write_uf2() {
     else
         cp "$UF2" "$1/"
     fi
+    rc=$?
     sync
+    return $rc
 }
 
 # --- macOS: no sysfs to watch outcomes with; legacy single attempt -----
@@ -67,7 +76,10 @@ if [ ! -d /sys/bus/usb/devices ]; then
                     echo "Flashed $(basename "$UF2") -> $vol"
                     exit 0
                 fi
-                echo "Copy to $vol failed" >&2
+                # Not conclusive (see header): the board may have rebooted
+                # out from under the copy, and nothing here can watch for it.
+                echo "Copy to $vol reported an error; the board may still have flashed." >&2
+                echo "Check that it rebooted into the keyboard; if it is still in the bootloader, re-run." >&2
                 exit 1
             fi
         done
@@ -121,6 +133,19 @@ refresh_mount() {
         || :
 }
 
+# Why a write to block device $1 cannot land, if it cannot: "block" when
+# the device itself is read-only (no remount helps), "mount" when only its
+# current mount is (a mount made while the device was read-only, or vfat's
+# errors=remount-ro after an I/O error). Prints nothing when writable.
+readonly_reason() {
+    if [ "$(cat "/sys/block/$1/ro" 2>/dev/null)" = "1" ]; then
+        echo block
+    elif findmnt -rno OPTIONS "/dev/$1" 2>/dev/null | head -1 \
+            | tr ',' '\n' | grep -qx ro; then
+        echo mount
+    fi
+}
+
 # Best effort: more kernel patience before its error recovery resets the
 # stalled board mid-flash. Needs root.
 bump_scsi_timeout() {
@@ -153,6 +178,7 @@ SETTLE_ERROR=15   # write errored: same window to see if it booted anyway
 
 echo "Waiting for the Plum bootloader (USB 239a:005d) ..."
 attempt=1
+ro_remounts=0
 while :; do
     sess=$(first_plum_session) || { sleep 1; continue; }
     session_id=${sess%% *}
@@ -160,17 +186,43 @@ while :; do
     blk=$(blk_of_usb "$usb_path") || { sleep 1; continue; }
     vol=$(vol_of_blk "$blk") || { sleep 1; continue; }
 
+    # A mount exists only once udev has finished with the device (rules'
+    # RUN commands included), so a read-only flag set by a rule shows here.
+    case $(readonly_reason "$blk") in
+        block)
+            echo "/dev/$blk is read-only at the block layer (/sys/block/$blk/ro = 1): no write can reach the bootloader." >&2
+            echo "Something marked it read-only, such as a udev rule running 'blockdev --setro' on USB disks" >&2
+            echo "(grep -rn setro /etc/udev/rules.d). Remove the cause, or run 'sudo blockdev --setrw /dev/$blk'," >&2
+            echo "then re-run this script." >&2
+            exit 1
+            ;;
+        mount)
+            ro_remounts=$((ro_remounts + 1))
+            if [ "$ro_remounts" -gt 3 ]; then
+                echo "$vol is still mounted read-only after 3 remounts; replug USB and re-run" >&2
+                exit 1
+            fi
+            echo "$vol is mounted read-only although /dev/$blk is writable: remounting"
+            refresh_mount "$blk"
+            sleep 1
+            continue
+            ;;
+    esac
+
     bump_scsi_timeout "$blk"
     apps_before=$(count_app_devices)
 
     echo "Attempt $attempt/$MAX_ATTEMPTS: writing $(basename "$UF2") -> $vol (session $session_id)"
     w0=$(date +%s)
-    if write_uf2 "$vol" 2>/dev/null; then
+    # Keep dd's message: an error is expected when the board reboots out from
+    # under the last block, but anything else (e.g. read-only) should show.
+    if err=$(write_uf2 "$vol" 2>&1 >/dev/null); then
         settle=$SETTLE_CLEAN
         echo "Write completed in $(($(date +%s) - w0))s; waiting up to ${settle}s for the board to reboot"
     else
         settle=$SETTLE_ERROR
         echo "Write errored after $(($(date +%s) - w0))s; watching what the board does (up to ${settle}s)"
+        [ -n "$err" ] && echo "  ($(printf '%s\n' "$err" | tail -1))"
     fi
 
     t=0

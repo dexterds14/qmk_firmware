@@ -39,6 +39,16 @@ Established on 2026-11-25 from full dumps of both halves' stock flash
   **both** halves with the same build: the split handshake depends on the
   enabled sync features, so mismatched halves do not talk.
 - `qmk flash` never finds the Plum drive (`PLUM_UF2.TXT`, not `INFO_UF2.TXT`).
+- `flash.sh` checks the drive is writable before each write: a read-only block
+  device (`/sys/block/sdX/ro` = 1) exits with the cause, a read-only mount is
+  remounted (up to 3 times). If every attempt still errors at once, read the dd
+  line it prints after "Write errored"; that names the real cause.
+- History (2026-12-17): the udev rule `/etc/udev/rules.d/99-eng2659-usb-readonly.rules`
+  (`blockdev --setro` on every USB disk, added 2026-12-11) made the Plum drive
+  read-only; it was removed. `flash.sh` then returned the trailing `sync`'s
+  status, so dd's "Read-only file system" showed as "Write completed in 0s" and
+  looked like the wedged bootloader. Fixed that day. The bcorne's `flash.sh` was
+  not changed and still masks dd errors.
 - Reset pads: double-tap with the second tap inside ~100 ms. Plum decides from
   a RAM word at `0x2000FC00`; no GPIO is involved.
 - On **stock** firmware every software route to the bootloader is dead (the
