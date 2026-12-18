@@ -121,7 +121,7 @@ META = [
      "L 3× = oneshot, or Raise then H = sticky (teal). RGB controls, media, arrows, bootloader, EEPROM clear."),
     ("_MOUSE", "Mouse", "#f5c518", "Hold F (yellow). Cursor on right half, buttons/wheel on left."),
     ("_LEADR", "Shortcuts (LEADR)", "#ef4444",
-     "Right middle thumb, oneshot (red). Ctrl+Shift chords; Lead key arms the leader (magenta while recording)."),
+     "Right middle thumb, oneshot (red). Mostly Ctrl+Shift chords; Lead key arms the leader (magenta while recording)."),
 ]
 
 src = open(os.path.join(HERE, "keymap.c"), encoding="utf-8").read()

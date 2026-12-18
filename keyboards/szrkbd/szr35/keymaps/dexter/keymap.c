@@ -3,7 +3,8 @@
 //
 // Port of the szrkbd/bcorne dexter keymap to the 36-key SZR35 (3x5 + 3 thumbs
 // per half). The 3x5 letter grid and the thumbs of every bcorne layer are kept
-// as-is; the bcorne's number row, 6th columns, centre keys and knobs are gone.
+// as-is (except the rebinds listed at the end of this note); the bcorne's
+// number row, 6th columns, centre keys and knobs are gone.
 // What they carried now lives on:
 //   _NUM  digits on the top row + PgUp/PgDn/Home/End, tab switching
 //         (Ctrl+1/2, Ctrl+(Shift+)Tab, Alt+Tab) bottom left, Alt+` on A,
@@ -19,6 +20,10 @@
 //   middle click on MOUSE, the Ctrl+Shift+=/- pair on LEADR, ...).
 // _NUM and _FN sit BELOW the bcorne layers in the layer stack so a one-shot
 // LOWER/RAISE taken from inside _NUM overrides it and then drops back to it.
+//
+// Deliberate rebinds against the bcorne (do not resync them away): LOWER U/O
+// send Alt+U/Alt+O; the bcorne's LOWER Ctrl+U/Ctrl+O moved to LEADR U/O; the
+// bcorne's LEADR O (Ctrl+Shift+O) is the leader sequence Lead, O.
 //
 // LAYOUT_split_3x5_3 argument order: rows 0-2 as left 5 then right 5, then
 // left thumbs (outer, middle, big) and right thumbs (big, middle, outer).
@@ -139,7 +144,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 
     [_LOWER] = LAYOUT_split_3x5_3(
-        LCTL(KC_Q),    LCTL(KC_W),    KC_LALT,       LCTL(KC_R),    LCTL(KC_T),          LCTL(KC_Y),    LCTL(KC_U),    LCTL(KC_I),    LCTL(KC_O),    LCTL(KC_P),
+        LCTL(KC_Q),    LCTL(KC_W),    KC_LALT,       LCTL(KC_R),    LCTL(KC_T),          LCTL(KC_Y),    LALT(KC_U),    LCTL(KC_I),    LALT(KC_O),    LCTL(KC_P),
         LCTL(KC_A),    LCTL(KC_S),    LCTL(KC_D),    LCTL(KC_F),    LCTL(KC_0),          TO(_QWERTY),   KC_UP,         KC_LEFT,       KC_DOWN,       KC_RGHT,
         LCTL(KC_Z),    LCTL(KC_X),    LCTL(KC_C),    LCTL(KC_V),    LCTL(KC_B),          LCTL(KC_N),    DBL_DASH,      DOT_SLS,       DIR_UP,        LCTL(KC_SLSH),
                                       KC_SPC,        KC_LSFT,       KC_LCTL,             KC_ENT,        KC_BSPC,       KC_DEL
@@ -167,7 +172,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
 
     [_LEADR] = LAYOUT_split_3x5_3(
-        LCTL(KC_GRV),  LALT(KC_F4),   LCTL(LSFT(KC_E)), LCTL(LSFT(KC_R)), LCTL(LSFT(KC_T)),    LCTL(LSFT(KC_EQL)), KC_NO,    KC_NO,         LCTL(LSFT(KC_O)), LCTL(LSFT(KC_P)),
+        LCTL(KC_GRV),  LALT(KC_F4),   LCTL(LSFT(KC_E)), LCTL(LSFT(KC_R)), LCTL(LSFT(KC_T)),    LCTL(LSFT(KC_EQL)), LCTL(KC_U), KC_NO,       LCTL(KC_O),    LCTL(LSFT(KC_P)),
         LCTL(LSFT(KC_A)), LCTL(LSFT(KC_S)), LALT(LSFT(KC_D)), LCTL(LSFT(KC_F)), TO(_QWERTY),   LCTL(LSFT(KC_MINS)), LALT(KC_UP), LALT(KC_LEFT), LALT(KC_DOWN), LALT(KC_RIGHT),
         LCTL(LSFT(KC_Z)), KC_NO,      LCTL(LSFT(KC_C)), LCTL(LSFT(KC_V)), KC_NO,               LCTL(LSFT(KC_N)), LCTL(KC_ENT), KC_NO,       DOT_SLS,       KC_NO,
                                       _______,       _______,       _______,             TO(_LEADR),    QK_LEAD,       _______
@@ -249,6 +254,11 @@ void leader_end_user(void) {
     else if (leader_sequence_one_key(KC_N))
     {
         tap_code16(LSA(KC_N));
+    }
+    // Ctrl+Shift+O (was the Shortcuts layer's O, which now sends Ctrl+O)
+    else if (leader_sequence_one_key(KC_O))
+    {
+        tap_code16(LCTL(LSFT(KC_O)));
     }
     // Alt+Esc
     else if (leader_sequence_one_key(KC_ESC))

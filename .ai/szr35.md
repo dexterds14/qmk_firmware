@@ -82,6 +82,12 @@ there are no knobs here, RGB brightness is on RAISE2 `U`/`I`). Differences:
 - `K` and `L` are tap-dance keys (K = NUM, L = RAISE, the reverse of the bcorne): the leader coupling in `AGENTS.md` applies
   (`td_base_keycode()`, `is_td_key()`).
 - Leader sequence for sway lock is `C, I` (the bcorne's used its centre Ctrl key).
+- U/O rebinds (2026-12-17): LOWER `U`/`O` send Alt+U/Alt+O; the bcorne's LOWER
+  Ctrl+U/Ctrl+O moved to LEADR `U`/`O`; the bcorne's LEADR `O` (Ctrl+Shift+O) is
+  the one-key leader sequence `O`. Like every sequence here it fires after the
+  600 ms `LEADER_TIMEOUT`, and only matches when `O` resolves on base: from a
+  locked `_NUM`/`_FN`/`_RAISE`, Lead then `O` records that layer's key (e.g. `KC_9`)
+  and nothing fires. The old LEADR key worked from those layers.
 - Default look is `RAINDROPS` from hue 165 at speed 230; indicator pulses are
   rescaled to the brightness cap of 50.
 - `config.h` sets `RGB_TRIGGER_ON_KEYDOWN` (2026-12-11). Without it, every RM_*
