@@ -98,6 +98,9 @@ there are no knobs here, RGB brightness is on RAISE2 `U`/`I`). Differences:
   600 ms `LEADER_TIMEOUT`, and only matches when `O` resolves on base: from a
   locked `_NUM`/`_FN`/`_RAISE`, Lead then `O` records that layer's key (e.g. `KC_9`)
   and nothing fires. The old LEADR key worked from those layers.
+- RAISE (2026-12-18): `;` on `M` and `+` on the right big thumb (swapped), `/` on
+  the right middle thumb. That thumb used to fall through to base's
+  `OSL(_LEADR)`, so a sticky RAISE (Raise2's `TO(_RAISE)`) no longer reaches Lead.
 - Default look is `RAINDROPS` from hue 165 at speed 230; indicator pulses are
   rescaled to the brightness cap of 50.
 - `config.h` sets `RGB_TRIGGER_ON_KEYDOWN` (2026-12-11). Without it, every RM_*

@@ -23,7 +23,9 @@
 //
 // Deliberate rebinds against the bcorne (do not resync them away): LOWER U/O
 // send Alt+U/Alt+O; the bcorne's LOWER Ctrl+U/Ctrl+O moved to LEADR U/O; the
-// bcorne's LEADR O (Ctrl+Shift+O) is the leader sequence Lead, O.
+// bcorne's LEADR O (Ctrl+Shift+O) is the leader sequence Lead, O. RAISE has
+// ; on M and + on the right big thumb (swapped), and / on the right middle
+// thumb, so Lead is not reachable from a sticky RAISE.
 //
 // LAYOUT_split_3x5_3 argument order: rows 0-2 as left 5 then right 5, then
 // left thumbs (outer, middle, big) and right thumbs (big, middle, outer).
@@ -153,8 +155,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_RAISE] = LAYOUT_split_3x5_3(
         KC_EXLM,       KC_AT,         KC_HASH,       KC_DLR,        KC_PERC,             KC_CIRC,       KC_AMPR,       KC_ASTR,       KC_LBRC,       KC_RBRC,
         KC_COLN,       KC_EQL,        KC_UNDS,       KC_PIPE,       TO(_QWERTY),         TO(_RAISE2),   KC_MINS,       KC_LPRN,       KC_RPRN,       KC_DQUO,
-        KC_ESC,        KC_GRV,        KC_LCBR,       KC_RCBR,       KC_CIRC,             KC_MUTE,       KC_PLUS,       KC_LT,         KC_GT,         KC_QUES,
-                                      _______,       _______,       TO(_QWERTY),         KC_SCLN,       _______,       _______
+        KC_ESC,        KC_GRV,        KC_LCBR,       KC_RCBR,       KC_CIRC,             KC_MUTE,       KC_SCLN,       KC_LT,         KC_GT,         KC_QUES,
+                                      _______,       _______,       TO(_QWERTY),         KC_PLUS,       KC_SLSH,       _______
     ),
 
     [_RAISE2] = LAYOUT_split_3x5_3(
